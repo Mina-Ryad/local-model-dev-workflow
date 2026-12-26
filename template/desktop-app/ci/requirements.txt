@@ -1,0 +1,4 @@
+# Exact versions, so that GitHub and the screen builder on the PC report the same things.
+clang-format==23.1.8
+clang-tidy==23.1.8
+gcovr==8.9

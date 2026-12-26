@@ -1,0 +1,51 @@
+# Settings for the documentation page. make_page.py runs Doxygen with them and adds the paths.
+PROJECT_NAME           = __APP_NAME__
+PROJECT_BRIEF          = "Code, design documents and diagrams"
+MARKDOWN_SUPPORT       = YES
+TOC_INCLUDE_HEADINGS   = 2
+
+# The code. Everything is shown, also what has no comment yet.
+FILE_PATTERNS          = *.hpp *.cpp *.md
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */tests/* */build/*
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+EXTRACT_ANON_NSPACES   = YES
+BUILTIN_STL_SUPPORT    = YES
+JAVADOC_AUTOBRIEF      = YES
+SOURCE_BROWSER         = YES
+REFERENCED_BY_RELATION = YES
+SORT_MEMBER_DOCS       = NO
+
+# Qt macros that mean nothing to a reader.
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+PREDEFINED             = Q_OBJECT= Q_GADGET= QML_ELEMENT= QML_ANONYMOUS= QML_SINGLETON= QML_UNCREATABLE(x)= Q_ENUM(x)= Q_INVOKABLE= Q_DISABLE_COPY_MOVE(x)=
+
+# Diagrams made from the code.
+HAVE_DOT               = YES
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
+DOT_NUM_THREADS        = 2
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+UML_LOOK               = YES
+UML_LIMIT_NUM_FIELDS   = 12
+CALL_GRAPH             = YES
+CALLER_GRAPH           = YES
+DOT_GRAPH_MAX_NODES    = 60
+
+# The page.
+GENERATE_LATEX         = NO
+HTML_OUTPUT            = .
+GENERATE_TREEVIEW      = YES
+DISABLE_INDEX          = NO
+FULL_SIDEBAR           = NO
+HTML_COLORSTYLE        = AUTO_LIGHT
+HTML_COLORSTYLE_HUE    = 170
+HTML_COLORSTYLE_SAT    = 60
+SEARCHENGINE           = YES
+SERVER_BASED_SEARCH    = NO
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO

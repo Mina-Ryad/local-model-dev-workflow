@@ -1,0 +1,10 @@
+[
+ {"rule": "A text that fits stays", "input": {"text": "Exactly ten", "most": 11}, "expected": "Exactly ten"},
+ {"rule": "Spaces and line breaks become one space", "input": {"text": "a\r\nb  c", "most": 5}, "expected": "a b c"},
+ {"rule": "Cut after the last whole word", "input": {"text": "Alpha beta gamma", "most": 9}, "expected": "Alpha…"},
+ {"rule": "A cut exactly behind a word keeps it", "input": {"text": "Alpha beta gamma", "most": 11}, "expected": "Alpha beta…"},
+ {"rule": "A space at the end of the part is left out", "input": {"text": "Alpha beta gamma", "most": 7}, "expected": "Alpha…"},
+ {"rule": "A character of two parts stays whole", "input": {"text": "ab😀cd", "most": 4}, "expected": "ab…"},
+ {"rule": "A negative limit is no room", "input": {"text": "Long", "most": -3}, "expected": ""},
+ {"rule": "Room for one character", "input": {"text": "Alpha beta", "most": 1}, "expected": "…"}
+]

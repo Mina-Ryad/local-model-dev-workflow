@@ -1,0 +1,10 @@
+[
+ {"rule": "A quarter", "input": {"part": 1, "whole": 4}, "expected": 25},
+ {"rule": "A third is rounded down", "input": {"part": 1, "whole": 3}, "expected": 33},
+ {"rule": "A half is rounded up", "input": {"part": 1, "whole": 8}, "expected": 13},
+ {"rule": "Only a finished whole gives 100", "input": {"part": 999, "whole": 1000}, "expected": 99},
+ {"rule": "Everything is 100", "input": {"part": 7, "whole": 7}, "expected": 100},
+ {"rule": "Nothing done yet is 0", "input": {"part": 0, "whole": 9}, "expected": 0},
+ {"rule": "A whole of 0 has no percent", "input": {"part": 0, "whole": 0}, "expected": null},
+ {"rule": "More than the whole has no percent", "input": {"part": 5, "whole": 4}, "expected": null}
+]

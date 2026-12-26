@@ -1,0 +1,14 @@
+Copyright (c) 2026 Mina (GitHub: Mina-Ryad). All rights reserved.
+
+This repository and everything in it are private property of the copyright
+holder. No permission is granted to use, copy, change, publish, distribute,
+sublicense or sell any part of it without prior written permission of the
+copyright holder.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+Third-party programs that the workflow uses, such as Qt, GCC, GoogleTest,
+clang-tidy, PlantUML and the language model, are not part of this repository
+and keep their own licenses.

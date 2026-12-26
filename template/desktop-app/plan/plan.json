@@ -1,0 +1,136 @@
+{
+ "groups": [
+  {
+   "title": "Start",
+   "result": "The workflow runs on this PC.",
+   "items": [
+    {
+     "id": "requirements",
+     "name": "Requirements",
+     "title": "Requirements and architecture",
+     "does": "PRODUCT.md and ARCHITECTURE.md describe the app, and the owner agrees",
+     "builder": "claude",
+     "who": "Claude, with you"
+    },
+    {
+     "id": "percent",
+     "name": "Percent",
+     "title": "Percent",
+     "does": "The finished example of a backend service",
+     "builder": "claude",
+     "who": "Claude",
+     "done": true
+    },
+    {
+     "id": "shorttext",
+     "name": "ShortText",
+     "title": "Short text",
+     "does": "Shortens a text for one line. The first small task, to see that the whole loop works",
+     "builder": "service",
+     "who": "Local model"
+    }
+   ]
+  },
+  {
+   "title": "Foundation",
+   "result": "The app opens and shows invented data.",
+   "items": [
+    {
+     "id": "core",
+     "name": "Core",
+     "title": "Window, data and themes",
+     "does": "Main program, sidebar, light and dark theme, safe reading of data",
+     "builder": "claude",
+     "who": "Claude",
+     "after": [
+      "requirements"
+     ]
+    },
+    {
+     "id": "home",
+     "name": "Home",
+     "title": "Home",
+     "does": "The first screen. It is the pattern for all others",
+     "builder": "claude",
+     "who": "Claude",
+     "screen": true,
+     "after": [
+      "core"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Design documents",
+   "result": "The design is described with diagrams.",
+   "items": [
+    {
+     "id": "patterns",
+     "name": "Patterns",
+     "title": "Check of the design patterns",
+     "does": "What would be hard to extend, for every module",
+     "builder": "later",
+     "who": "Local model",
+     "after": [
+      "home"
+     ]
+    },
+    {
+     "id": "architecture",
+     "name": "Architecture",
+     "title": "Architecture",
+     "does": "The modules, the design patterns and how to extend the app",
+     "builder": "later",
+     "who": "Local model",
+     "after": [
+      "patterns"
+     ]
+    },
+    {
+     "id": "highlevel",
+     "name": "HighLevel",
+     "title": "High-level design",
+     "does": "The components, what each one does and how they work together",
+     "builder": "later",
+     "who": "Local model",
+     "after": [
+      "patterns"
+     ]
+    },
+    {
+     "id": "lowlevel",
+     "name": "LowLevel",
+     "title": "Low-level design",
+     "does": "Every module with class, sequence, state machine and timing diagrams",
+     "builder": "later",
+     "who": "Local model",
+     "after": [
+      "patterns"
+     ]
+    },
+    {
+     "id": "dataflow",
+     "name": "DataFlow",
+     "title": "Data flow",
+     "does": "The way of the data from the file to the screen",
+     "builder": "later",
+     "who": "Local model",
+     "after": [
+      "patterns"
+     ]
+    },
+    {
+     "id": "comments",
+     "name": "Comments",
+     "title": "Comments in the code",
+     "does": "An explanation above every logical block",
+     "builder": "later",
+     "who": "Local model",
+     "after": [
+      "lowlevel"
+     ]
+    }
+   ]
+  }
+ ]
+}

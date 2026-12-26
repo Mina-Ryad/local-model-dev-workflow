@@ -1,0 +1,29 @@
+# Only the folders and files named here can reach Git.
+/*
+!/.gitignore
+!/.gitattributes
+!/.github/
+!/README.md
+!/LICENSE
+!/AGENTS.md
+!/requirements.txt
+!/Set up this PC.bat
+!/desktop-app/
+!/workflow/
+
+/desktop-app/build/
+/desktop-app/plan/runs/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.db
+*.sqlite*
+*.bak
+*.log
+*.tmp
+*.py[cod]
+__pycache__/
+.pytest_cache/

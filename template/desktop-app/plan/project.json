@@ -1,0 +1,27 @@
+{
+  "name": "__APP_NAME__",
+  "purpose": "__APP_PURPOSE__",
+  "owner": "__OWNER__",
+  "repository": "__GITHUB_REPOSITORY__",
+  "private_folders": [
+    "private"
+  ],
+  "screen_material": [
+    "docs/ARCHITECTURE.md",
+    "tests/support/WithEventLoop.hpp"
+  ],
+  "service_example": [
+    "libs/domain/include/app/domain/Percent.hpp",
+    "libs/domain/src/Percent.cpp"
+  ],
+  "test_helpers": {
+    "screen": [
+      "WithEventLoop.hpp"
+    ],
+    "rules": [],
+    "model": [],
+    "sources": [],
+    "storage": [],
+    "datafiles": []
+  }
+}

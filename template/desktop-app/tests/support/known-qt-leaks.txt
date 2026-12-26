@@ -1,0 +1,3 @@
+# Leaks inside Qt that the memory check on GitHub ignores (Qt 6.4.2, software renderer).
+# Name one exact Qt function per line. A library name such as libQt6Quick would also hide leaks of this app.
+leak:QQuickImage::updatePaintNode

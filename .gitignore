@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/template/.venv/
+/template/private/
+/template/toolchain/
+/template/desktop-app/build/
+/template/desktop-app/plan/runs/

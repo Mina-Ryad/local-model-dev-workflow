@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__APP_NAME__ development</title>
+<style>
+:root{--paper:#e8eeeb;--sheet:#fff;--ink:#12211d;--soft:#4d5f59;--rule:#c3cfc9;--work:#0b6b60;--good:#1d6b3c;--look:#875000;--stop:#a92a1c;--wash:#dfe8e4;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#13201c;--sheet:#1a2925;--ink:#e6efeb;--soft:#a3b5ae;--rule:#31443d;--work:#4fd1be;--good:#74d194;--look:#f0b352;--stop:#f79a8b;--wash:#20322d;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+h1,h2,h3,.figure{font-family:Bahnschrift,"DIN Alternate","Segoe UI Variable Display","Segoe UI",sans-serif;font-weight:600;letter-spacing:-.005em}
+main,header{max-width:1320px;margin:auto;padding-inline:clamp(16px,3vw,40px)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding-block:20px 16px;border-bottom:1px solid var(--rule)}
+h1{font-size:18px;margin:0}
+header p{margin:0;color:var(--soft);font-size:14px}
+main{padding-block:36px 72px}
+h2{font-size:22px;margin:0}
+p{margin:0}
+.soft{color:var(--soft)}
+.small{font-size:14px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid var(--work);outline-offset:3px;border-radius:2px}
+
+/* Now, and what the person has to do */
+#top{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:32px 56px}
+#now{font-size:clamp(28px,3.6vw,44px);line-height:1.08;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+#detail{margin-top:12px;max-width:62ch;min-height:1.5em}
+#stages{display:flex;flex-wrap:wrap;gap:0;list-style:none;margin:28px 0 0;padding:0}
+#stages li{flex:1 1 90px;padding-top:10px;border-top:4px solid var(--rule);color:var(--soft);font-size:14px;margin-right:4px}
+#stages .past{border-color:var(--work);color:var(--ink)}
+#stages .current{border-color:var(--work);color:var(--ink);font-weight:600;position:relative}
+#stages .current::before{content:"";position:absolute;top:-7px;left:0;width:10px;height:10px;border-radius:50%;background:var(--work);animation:move 2.4s ease-in-out infinite alternate}
+@keyframes move{to{left:calc(100% - 10px)}}
+#you{border-left:4px solid var(--look);padding-left:20px;align-self:start}
+#you.free{border-color:var(--good)}
+#you ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
+#you button{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+#you button:hover{text-decoration-thickness:2px}
+
+/* Status, speed and the queue */
+#live{margin-top:32px;padding-top:20px;border-top:1px solid var(--rule)}
+#live dl{margin:0 0 18px}
+#health.ok{color:var(--good)}#health.off{color:var(--look)}#health.bad{color:var(--stop)}
+#bar{height:14px;background:var(--wash);border:1px solid var(--rule)}
+#bar i{display:block;height:100%;width:0;background:var(--work);transition:width .6s}
+#queue{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--rule)}
+#queue li{display:grid;grid-template-columns:28px minmax(120px,.6fr) minmax(0,1fr) minmax(90px,.4fr);gap:12px;padding:7px 0;border-bottom:1px solid var(--rule)}
+#queue .working{font-weight:600}
+#queue .part{grid-template-columns:28px minmax(120px,.6fr) minmax(0,1fr) minmax(90px,.4fr);padding-top:22px}#queue .part b{grid-column:1/4}
+
+/* The app, screen by screen */
+.section{margin-top:64px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;margin-bottom:18px}
+#screens{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 18px}
+#screens button{display:block;width:100%}
+.frame{display:grid;place-items:center;aspect-ratio:1240/820;background:var(--wash);border:1px solid var(--rule);overflow:hidden}
+.frame img{display:block;width:100%;height:100%;object-fit:cover}
+.empty .frame{background:none;border-style:dashed}
+.working .frame{border:2px solid var(--work)}
+.stuck .frame{border:2px solid var(--stop)}
+.frame span{padding:12px;text-align:center;color:var(--soft);font-size:14px;line-height:1.35}
+#screens button:hover .frame{border-color:var(--ink)}
+.caption{display:block;margin-top:8px;font-weight:600}
+.state{display:block;font-size:14px;color:var(--soft)}
+.done .state{color:var(--good)}.built .state{color:var(--look)}.stuck .state{color:var(--stop)}.working .state{color:var(--work)}
+
+/* The way to version 1.0 */
+#road{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+#road>li{display:grid;grid-template-columns:minmax(200px,.8fr) minmax(0,2fr);gap:8px 48px;padding:20px 0;border-bottom:1px solid var(--rule)}
+#road h3{font-size:18px;margin:0}
+.marks{display:flex;gap:3px;margin-top:10px}
+.marks i{height:8px;flex:0 1 22px;background:var(--rule)}
+.marks .done{background:var(--good)}.marks .built{background:var(--look)}.marks .working{background:var(--work)}.marks .stuck{background:var(--stop)}
+summary{cursor:pointer}
+#road ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+#road ul li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px}
+#road ul b{font-weight:600}
+
+#log{list-style:none;margin:0;padding:0;max-width:900px}
+#log li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:5px 0;font-size:15px}
+time,.figure{font-variant-numeric:tabular-nums}
+
+dialog{width:min(1080px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;background:var(--sheet);color:var(--ink);box-shadow:0 24px 80px rgb(0 20 14/.45)}
+dialog::backdrop{background:rgb(8 20 16/.62)}
+#inside{padding:24px clamp(16px,3vw,32px) 32px}
+#inside .head{margin-bottom:14px}
+#picture{display:block;width:100%;height:auto;border:1px solid var(--rule)}
+.act{border:1px solid var(--rule);padding:7px 14px;font-size:15px}
+.act:hover{border-color:var(--ink)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px 24px;margin:22px 0 0}
+dt{color:var(--soft);font-size:14px}
+dd{margin:0;font-size:18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 Consolas,ui-monospace,monospace;background:var(--wash);padding:14px;margin:8px 0 0;max-height:300px;overflow:auto}
+[hidden]{display:none!important}
+@media (max-width:1080px){#screens{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px){#top,#road>li{grid-template-columns:1fr}#log li{grid-template-columns:1fr;gap:0}}
+@media (max-width:560px){#screens{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){#stages .current::before{animation:none}}
+</style>
+<header><h1>__APP_NAME__ development</h1><p id="engine"></p></header>
+<main>
+<div id="top">
+  <section aria-label="Current step">
+    <p id="now" class="figure" role="status">Loading the plan</p>
+    <p id="detail" class="soft"></p>
+    <ol id="stages" hidden></ol>
+  </section>
+  <section id="you" aria-labelledby="you-title"><h2 id="you-title">For you</h2><ul id="tasks"></ul></section>
+</div>
+<section id="live" aria-label="Status and queue">
+  <dl><div><dt>Status</dt><dd id="health"></dd></div><div><dt>Speed</dt><dd id="pace" class="figure"></dd></div><div><dt>Agent at work</dt><dd id="agent"></dd><dd id="agent-does" class="small soft"></dd></div><div><dt>Current task</dt><dd id="task"></dd></div><div><dt>Progress</dt><dd id="percent" class="figure"></dd></div><div><dt>End of the open tasks</dt><dd id="eta" class="figure"></dd><dd id="eta-basis" class="small soft"></dd></div></dl>
+  <div id="bar" role="progressbar" aria-label="Progress of the queue" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <ol id="queue"></ol>
+</section>
+<section class="section"><div class="head"><h2>The app so far</h2><p id="count" class="soft"></p></div><ul id="screens"></ul></section>
+<section class="section"><div class="head"><h2>The way to version 1.0</h2><p id="total" class="soft"></p></div><ol id="road"></ol></section>
+<section class="section" id="history" hidden><div class="head"><h2>Latest steps</h2></div><ul id="log"></ul></section>
+</main>
+<dialog id="details" aria-labelledby="d-title"><div id="inside"></div></dialog>
+<script>
+const $ = id => document.getElementById(id)
+const el = (tag, cls, ...content) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...content.filter(c => c != null)); return e }
+const span = s => s < 90 ? Math.max(1, Math.round(s)) + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : (s / 3600).toFixed(1) + ' h'
+const clock = t => new Date(t * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+const START = 'Build screens with local AI.bat', REVIEW = 'Review finished screens.bat'
+// The parts of building one screen, and which reported steps belong to them.
+const STAGES = [['Write', /^(Writing|Asking|Starting over)/], ['Compile', /^Compiling/], ['Test', /^Testing/], ['Spec check', /^Specification check/], ['Review', /^Reviewing/],
+  ['Fault check', /^Checking the tests/], ['Improve', /^(Improving|Changing)/], ['Analysis', /^(Analysing|Correcting what)/], ['Pictures', /^Taking/]]
+// Which agent (workflow/agents/cpp) does a step. Steps without one are done by programs on this PC.
+const AGENTS = [[/^Writing the rules/, 'service-builder', 'Writes a backend service'], [/^Checking the design/, 'pattern-reviewer', 'Looks for what is hard to extend'], [/^Explaining/, 'code-explainer', 'Writes the comments in the code'], [/^(Writing|Starting over|Changing)/, 'screen-builder', 'Writes the screen and its tests'], [/^Correcting what/, 'analysis-fixer', 'Corrects what clang-tidy and qmllint found'], [/^Analysing/, 'Program: code analysis', 'clang-tidy and qmllint read the code. The model waits for the result'], [/^(Repairing|Improving)/, 'build-fixer', 'Repairs what a check or the review found'],
+  [/^Reviewing/, 'code-reviewer', 'Reviews the finished screen'], [/^(Compiling|Building the app)/, 'Program: compiler', 'The code is compiled. The model waits for the result'], [/^Testing/, 'Program: tests', 'The tests are running. The model waits for the result'],
+  [/^Checking the tests/, 'Program: fault check', 'Plants mistakes in the code to see if the tests notice them. Takes some minutes, The model waits for the result'], [/^Taking/, 'Program: the app', 'The app takes pictures of the screen'], [/^Checking the model/, 'The model', 'Does a short check'], [/^The app is ready/, 'None', 'Waiting for the model']]
+AGENTS.unshift([/^Specification check: writing/, 'spec-tester', 'Writes tests from the specification without seeing the code'], [/^Specification check: judging/, 'spec-judge', 'Decides whether the code or a test is wrong'],
+  [/^Specification check/, 'Program: tests', 'The tests from the specification are running. The model waits for the result'])
+const WRITERS = { architecture: 'architecture-writer', highlevel: 'high-level-designer', lowlevel: 'low-level-designer', dataflow: 'data-flow-analyst' }
+// Backend services have their own agents for the same steps.
+const SERVICE = { 'screen-builder': ['service-builder', 'Writes a backend service'], 'build-fixer': ['service-fixer', 'Repairs what a check or the review found'], 'code-reviewer': ['service-reviewer', 'Compares the service with its specification'] }
+let plan, state = { items: {}, log: [] }, drawn = '', dark = matchMedia('(prefers-color-scheme:dark)').matches
+
+const all = () => plan.groups.flatMap(g => g.items)
+// A task that Claude took from the queue has its progress in the plan, because the build does not know it.
+const record = item => item.work || state.items[item.id] || {}
+const QWEN = ['local', 'service', 'docs']
+const queued = item => QWEN.includes(item.builder) || Boolean(item.work)
+const titleOf = id => all().find(i => i.id === id)?.title
+function kind(item) {
+  if (item.done || ['docs', 'service'].includes(item.builder) && record(item).state === 'built') return 'done'
+  return { working: 'working', built: 'built', stuck: 'stuck' }[record(item).state] || 'empty'
+}
+function words(item) {
+  const r = record(item)
+  return { done: 'Finished', working: (item.work ? 'Claude: ' : '') + (r.step || 'In work'), built: item.screen ? 'Built, needs your look' : 'Built', stuck: 'Set aside after ' + (r.attempt > 1 ? r.attempt + ' attempts' : 'one attempt') }[kind(item)]
+    || { local: 'Waiting for the local model', service: 'Waiting for the local model', docs: 'Waiting for the screens', claude: 'Waiting for Claude', later: 'Planned' }[item.builder]
+}
+// What an open task still waits for. Empty when it can start or has started.
+function waits(item) {
+  const missing = kind(item) === 'empty' ? (item.after || []).map(id => all().find(i => i.id === id)).filter(i => i && !['done', 'built'].includes(kind(i))) : []
+  return missing.length ? 'Waits for ' + missing.map(i => i.title).join(', ') : ''
+}
+function picture(item, inDark) {
+  const name = inDark ? 'dark' : 'light', r = record(item)
+  if (item.done) return `plan/pictures/${item.id}-${name}.${item.picture || 'webp'}?${Math.round(r.changed || 0)}`
+  return r.state === 'built' && r.pictures?.includes(name) ? `plan/runs/${item.id}/${name}.png?${Math.round(r.changed || r.ended)}` : ''
+}
+
+function drawNow() {
+  const now = state.now, current = now?.item && all().find(i => i.id === now.item), seconds = Date.now() / 1000
+  const silent = now && !now.idle && seconds - state.updated > 2400
+  let head, detail
+  if (!now) {
+    head = 'Ready to build the next screens'
+    detail = `Double-click “${START}”. It builds the app first and tells you when to load the model.`
+  } else if (silent) {
+    head = 'The work has stopped'
+    detail = `Nothing new since ${clock(state.updated)}. Start “${START}” again. Finished screens are kept.`
+  } else {
+    head = current ? `${current.title}: ${now.step.charAt(0).toLowerCase()}${now.step.slice(1)}` : now.step
+    detail = `Since ${clock(now.since)}.` + (now.part ? ` Part ${now.part[0]} of ${now.part[1]}.` : '')
+    if (now.answering && !now.idle) detail = (now.written ? `The model is writing, ${now.written.toLocaleString()} characters so far.` : now.thinking ? `The model is thinking, ${now.thinking.toLocaleString()} characters so far.` : 'The model is reading the project.') + ` Started ${span(seconds - now.answering)} ago.`
+  }
+  $('now').textContent = head
+  $('detail').textContent = detail
+  document.title = `${head} - __APP_NAME__ development`
+  const building = current?.screen && !now.idle && !silent
+  $('stages').hidden = !building
+  if (building) {
+    // A repair belongs to the part that failed, so look for the last step with a part of its own.
+    const steps = [now.step, ...state.log.filter(e => e.item === now.item).map(e => e.text)]
+    const stage = Math.max(0, STAGES.findIndex(([, match]) => match.test(steps.find(s => STAGES.some(([, m]) => m.test(s))) || '')))
+    $('stages').replaceChildren(...STAGES.map(([name], i) => { const li = el('li', i < stage ? 'past' : i === stage ? 'current' : '', name); if (i === stage) li.setAttribute('aria-current', 'step'); return li }))
+  }
+  return silent
+}
+
+// Minutes for each task as a first guess. The measured times of finished tasks of the same kind correct it.
+const GUESS = { patterns: 15, lowlevel: 80, comments: 80 }
+const USUAL = { local: 45, service: 30, docs: 15 }
+const KINDS = { local: 'screen', service: 'backend task', docs: 'document' }
+function expected(queue) {
+  const guess = i => (GUESS[i.id] || USUAL[i.builder] || 30) * 60, now = Date.now() / 1000
+  const mine = queue.filter(i => !i.work), open = mine.filter(i => ['working', 'empty'].includes(kind(i))), basis = []
+  let left = 0
+  for (const builder of new Set(open.map(i => i.builder))) {
+    const same = mine.filter(i => i.builder === builder)
+    const timed = same.map(i => [i, record(i)]).filter(([, r]) => ['built', 'stuck'].includes(r.state) && r.ended > r.started).map(([i, r]) => [guess(i), r.ended - r.started])
+    if (timed.length) basis.push(`${timed.length} finished ${KINDS[builder] || 'task'}${timed.length > 1 ? 's' : ''}`)
+    const running = open.find(i => i.builder === builder && kind(i) === 'working'), spent = running ? now - record(running).started : 0
+    const factor = list => list.length ? list.reduce((s, [, real]) => s + real, 0) / list.reduce((s, [g]) => s + g, 0) : 1
+    // A running task that already took longer than expected counts too, so the rest is not guessed too short.
+    const pace = running && spent > guess(running) * factor(timed) ? factor([...timed, [guess(running), spent]]) : factor(timed)
+    for (const i of open.filter(i => i.builder === builder))
+      left += i === running ? Math.max(guess(i) * pace - spent, spent * .25) : guess(i) * pace
+  }
+  return { left, basis }
+}
+
+function drawLive(silent) {
+  const now = state.now, seconds = Date.now() / 1000, quiet = seconds - state.updated
+  const queue = all().filter(i => queued(i) && (i.work || !i.done)), built = queue.filter(i => ['built', 'done'].includes(kind(i))).length, aside = queue.filter(i => kind(i) === 'stuck').length
+  const off = !now || now.idle
+  $('health').className = silent ? 'bad' : off ? 'off' : 'ok'
+  $('health').textContent = silent ? 'Stopped' : off ? 'Not running' : quiet > 120 ? `OK, last sign ${span(quiet)} ago` : 'OK, working'
+  // While the model answers, the speed is estimated. Otherwise it is the measured speed of the last answer.
+  $('pace').textContent = !off && !silent && now.pace ? `about ${Math.round(now.pace)} tokens/s` : state.speed ? `${Math.round(state.speed)} tokens/s (last answer)` : 'Not measured yet'
+  $('task').textContent = off || silent ? 'None' : (titleOf(now.item) ? titleOf(now.item) + ': ' : '') + now.step + (now.part ? `, ${now.part[0]} of ${now.part[1]}` : '')
+  // "Asking again" belongs to the agent of the step before it.
+  const steps = off || silent ? [] : [now.step, ...state.log.filter(e => e.item === now.item).map(e => e.text)]
+  const agent = steps.map(s => AGENTS.find(([match]) => match.test(s))).find(Boolean)
+  const service = all().find(i => i.id === now?.item)?.builder === 'service' && SERVICE[agent?.[1]]
+  const writer = /the document/.test(steps[0]) && WRITERS[now.item]
+  $('agent').textContent = writer || service?.[0] || (agent ? agent[1] : 'None')
+  $('agent-does').textContent = writer ? 'Writes the document' : service ? service[1] : agent ? agent[2] : ''
+  // The program counts the tasks it knew when it started. The page counts those of the current plan.
+  const percent = state.overall && queue.length ? Math.round((state.overall.percent * state.overall.total + 100 * queue.filter(i => i.work && ['built', 'done'].includes(kind(i))).length) / queue.length) : 0
+  $('percent').textContent = `${percent}% of the current build, ${built} of ${queue.length} tasks` + (aside ? `, ${aside} set aside` : '')
+  const { left, basis } = expected(queue), end = new Date(Date.now() + left * 1000)
+  $('eta').textContent = !left ? 'Everything is done' : off || silent ? `${span(left)} of work left` : `${end.toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })}, in about ${span(left)}`
+  $('eta-basis').textContent = !left ? '' : (basis.length ? `Based on ${basis.join(' and ')}.` : 'First guess, better after the first task.') + ' Later tasks that Claude still prepares are not counted.'
+  $('bar').setAttribute('aria-valuenow', percent)
+  $('bar').firstChild.style.width = percent + '%'
+  // Every open task in the order of the plan, also those that the running program does not know yet.
+  const open = plan.groups.flatMap(g => g.items.filter(i => i.work || !i.done).map(i => [g.title, i]))
+  $('queue').replaceChildren(...open.flatMap(([group, item], i) => {
+    const row = el('li', kind(item), el('span', 'soft', `${i + 1}`), el('span', '', item.title), el('span', 'state', waits(item) || words(item)), el('span', 'soft', item.who || 'Local model'))
+    return i && open[i - 1][0] === group ? [row] : [el('li', 'part', el('b', '', group), el('span', 'soft', group === 'All screens' ? 'Who builds it' : '')), row]
+  }))
+}
+
+function drawTasks(silent) {
+  const built = all().filter(i => kind(i) === 'built'), stuck = all().filter(i => kind(i) === 'stuck'), tasks = []
+  const open = (item, text) => { const b = el('button', '', text); b.onclick = () => show(item); return b }
+  for (const i of stuck) tasks.push(el('li', '', open(i, `See why ${i.title} was set aside`), el('div', 'small soft', 'Start the build again and answer y to give it another try, or send the problem to Claude.')))
+  for (const i of built) tasks.push(el('li', '', open(i, `Look at ${i.title}`), el('div', 'small soft', record(i).note || `All checks passed. Accept it or ask for a change with “${REVIEW}”.`)))
+  if (/^The app is ready/.test(state.now?.step) && !silent) tasks.push(el('li', '', 'Load the model in Strata Desktop. The work then goes on by itself.'))
+  const left = all().some(i => QWEN.includes(i.builder) && kind(i) === 'empty' && !waits(i))
+  if ((!state.now || state.now.idle || silent) && left) tasks.push(el('li', '', `Double-click “${START}” to continue.`))
+  $('you').className = tasks.length ? '' : 'free'
+  $('tasks').replaceChildren(...(tasks.length ? tasks : [el('li', '', 'Nothing right now. The work continues by itself.')]))
+}
+
+function drawPlan() {
+  const screens = all().filter(i => i.screen), done = screens.filter(i => ['done', 'built'].includes(kind(i)))
+  $('count').textContent = `${done.length} of ${screens.length} screens`
+  $('screens').replaceChildren(...screens.map(item => {
+    const li = el('li', kind(item)), button = el('button'), frame = el('span', 'frame'), source = picture(item, dark)
+    if (source) { const img = el('img'); img.src = source; img.alt = ''; img.onerror = () => img.replaceWith(el('span', '', 'Picture missing')); frame.append(img) }
+    else frame.append(el('span', '', item.does))
+    button.append(frame, el('span', 'caption', item.title), el('span', 'state', words(item)))
+    button.onclick = () => show(item)
+    li.append(button); return li
+  }))
+  $('total').textContent = `${all().filter(i => kind(i) === 'done').length} of ${all().length} parts finished`
+  const opened = new Set([...document.querySelectorAll('#road details[open]')].map(d => d.dataset.title))
+  $('road').replaceChildren(...plan.groups.map(group => {
+    const marks = el('div', 'marks', ...group.items.map(i => el('i', kind(i)))), finished = group.items.filter(i => kind(i) === 'done').length
+    const list = el('ul', '', ...group.items.map(i => el('li', '', el('span', '', el('b', '', i.title), el('span', 'soft', ' ' + i.does)), el('span', 'small soft', words(i)))))
+    const more = el('details', '', el('summary', '', group.result), list)
+    more.dataset.title = group.title
+    more.open = opened.has(group.title)
+    marks.setAttribute('role', 'img')
+    marks.setAttribute('aria-label', `${finished} of ${group.items.length} finished`)
+    return el('li', '', el('div', '', el('h3', '', group.title), marks), more)
+  }))
+}
+
+function show(item) {
+  const r = record(item), close = el('button', 'act', 'Close'), title = el('h2', '', item.title), facts = []
+  title.id = 'd-title'
+  close.onclick = () => $('details').close()
+  const content = [el('div', 'head', title, close), el('p', 'soft', `${item.does}.`)], views = []
+  if (picture(item, false) || picture(item, true)) {
+    const img = el('img'), theme = el('button', 'act')
+    img.id = 'picture'
+    let shown = dark
+    const swap = () => { img.src = picture(item, shown) || picture(item, !shown); img.alt = `${item.title}, ${shown ? 'dark' : 'light'} theme`; theme.textContent = shown ? 'Show the light theme' : 'Show the dark theme' }
+    theme.onclick = () => { shown = !shown; swap() }
+    theme.style.marginTop = '12px'
+    img.style.marginTop = '22px'
+    swap(); views.push(img, theme)
+  }
+  facts.push(['State', words(item)])
+  if (r.tests) facts.push(['Its own tests', `${r.tests} with ${r.checks} checks`])
+  if ('remarks' in r) facts.push(['clang-tidy', r.remarks ? `${r.remarks} open, ${r.serious} serious` : 'Nothing open'])
+  if (r.faults) facts.push(['Deliberate faults noticed', `${r.noticed} of ${r.faults}`])
+  if (r.repairs) facts.push(['Repairs', r.repairs])
+  if (r.started && r.ended && r.wrote) facts.push(['Time', span(r.ended - r.started)])
+  if (r.wrote) facts.push(['Written by the model', `${Math.round(r.wrote).toLocaleString()} tokens`])
+  content.push(el('dl', '', ...facts.map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', String(v))))))
+  if (r.note) { const p = el('p', 'soft', r.note + '.'); p.style.marginTop = '16px'; content.push(p) }
+  if (r.problem && !item.done) { const p = el('p', '', 'Last problem'); p.style.marginTop = '20px'; content.push(p, el('pre', '', r.problem)) }
+  content.push(...views)
+  $('inside').replaceChildren(...content)
+  $('details').showModal()
+}
+$('details').addEventListener('click', e => { if (e.target === $('details')) $('details').close() })
+
+function draw() {
+  if (!plan) return
+  const silent = drawNow()
+  drawLive(silent)
+  // Pictures and lists are only drawn again when something in them changed.
+  const now = state.now || {}, parts = JSON.stringify([state.items, now.item, now.step, now.idle, silent, dark, state.log[0]])
+  if (parts === drawn) return
+  drawn = parts
+  $('engine').textContent = state.engine ? `${state.engine.model}, ${state.engine.context.toLocaleString()} tokens of context` + (state.speed ? `, ${Math.round(state.speed)} tokens per second` : '') : ''
+  drawTasks(silent); drawPlan()
+  $('history').hidden = !state.log.length
+  $('log').replaceChildren(...state.log.slice(0, 14).map(e => el('li', '', el('time', 'soft', clock(e.at)), el('span', '', e.item && titleOf(e.item) ? `${titleOf(e.item)}: ${e.text}` : e.text))))
+}
+function showPlan(value) { plan = value; draw() }
+function showState(value) { state = value; draw() }
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', e => { dark = e.matches; draw() })
+
+// A local page may not fetch files, so plan and state arrive as small scripts.
+function load(file, again) {
+  const s = document.createElement('script')
+  s.src = file + '?' + Date.now()
+  s.onload = s.onerror = () => { s.remove(); if (again) setTimeout(load, again, file, again) }
+  document.head.append(s)
+}
+load('plan/plan.js', 60000)
+load('plan/runs/status.js', 3000)
+</script>
+</html>

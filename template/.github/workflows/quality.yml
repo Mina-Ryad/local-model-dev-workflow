@@ -1,0 +1,163 @@
+# Checks the Windows app for every commit that arrives on "development". The results also show on the pull request
+# to "main". Work goes to "main" only when all five checks are green.
+# A commit that leaves the app as it was, such as a text, gets the result of the same files without a new build.
+# Several commits in one push get one run, for the newest of them.
+# This file only prepares a computer. The checks themselves are in desktop-app/ci/check.sh.
+name: Quality
+
+on:
+  push:
+    branches: [development]
+  # Started by hand, it always checks everything again.
+  workflow_dispatch:
+
+# The checks may read the code and nothing else.
+permissions:
+  contents: read
+
+env:
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_MAXSIZE: 300M
+  BY_HAND: ${{ github.event_name == 'workflow_dispatch' && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+  MSYS_NO_PATHCONV: 1 # Git on Windows gets the names below unchanged.
+  # Prints one number for all files that the checks use. Texts and progress files are left out.
+  FINGERPRINT: >-
+    { git ls-files -s -- .github/workflows/quality.yml desktop-app
+    ':!desktop-app/*.html' ':!desktop-app/*.bat' ':!desktop-app/*.md'
+    ':!desktop-app/docs' ':!desktop-app/plan'
+    && git ls-files -s -- desktop-app/plan/acceptance desktop-app/plan/hidden; }
+    | sha256sum | cut -c 1-40
+
+jobs:
+  windows:
+    name: Windows build and tests
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The same files passed this check before: nothing to do.
+      - id: app
+        shell: bash
+        run: |
+          files=$(eval "$FINGERPRINT")
+          echo "files=$files$BY_HAND" >> "$GITHUB_OUTPUT"
+      - id: passed
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: passed.txt
+          key: passed-windows-${{ steps.app.outputs.files }}
+          lookup-only: true
+
+      # The same compiler and Qt packages as in toolchain/msys64 on the PC.
+      - if: steps.passed.outputs.cache-hit != 'true'
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        with:
+          msystem: UCRT64
+          update: true
+          pacboy: >-
+            gcc:p cmake:p ninja:p ccache:p gtest:p
+            qt6-base:p qt6-declarative:p qt6-svg:p qt6-tools:p
+
+      - if: steps.passed.outputs.cache-hit != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ccache
+          key: ccache-windows-${{ github.sha }}
+          restore-keys: ccache-windows-
+
+      - if: steps.passed.outputs.cache-hit != 'true'
+        run: bash desktop-app/ci/check.sh windows
+
+      - if: steps.passed.outputs.cache-hit != 'true'
+        shell: bash
+        run: echo "$GITHUB_SHA" > passed.txt
+      - if: steps.passed.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: passed.txt
+          key: passed-windows-${{ steps.app.outputs.files }}
+
+  # Quick, so it runs every time. The tests need only Python itself.
+  tools:
+    name: Build tool tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash desktop-app/ci/check.sh tools
+
+  linux:
+    name: ${{ matrix.title }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: memory
+            title: Memory, leaks and undefined behaviour
+          - check: coverage
+            title: Test coverage
+          - check: analysis
+            title: Static analysis
+    env:
+      CXX: g++-14
+      GCOV: gcov-14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The same files passed this check before: nothing to do.
+      - id: app
+        shell: bash
+        run: |
+          files=$(eval "$FINGERPRINT")
+          echo "files=$files$BY_HAND" >> "$GITHUB_OUTPUT"
+      - id: passed
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: passed.txt
+          key: passed-${{ matrix.check }}-${{ steps.app.outputs.files }}
+          lookup-only: true
+
+      - if: steps.passed.outputs.cache-hit != 'true'
+        name: Install the compiler, Qt and the tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            cmake ninja-build ccache g++-14 libgl1-mesa-dev libgtest-dev libgmock-dev \
+            qt6-base-dev qt6-declarative-dev qt6-declarative-dev-tools \
+            qml6-module-qtqml qml6-module-qtqml-workerscript qml6-module-qtquick \
+            qml6-module-qtquick-controls qml6-module-qtquick-layouts \
+            qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qttest
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install --quiet -r desktop-app/ci/requirements.txt
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+
+      - if: steps.passed.outputs.cache-hit != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ccache
+          key: ccache-${{ matrix.check }}-${{ github.sha }}
+          restore-keys: ccache-${{ matrix.check }}-
+
+      - if: steps.passed.outputs.cache-hit != 'true'
+        run: bash desktop-app/ci/check.sh ${{ matrix.check }}
+
+      - if: steps.passed.outputs.cache-hit != 'true'
+        shell: bash
+        run: echo "$GITHUB_SHA" > passed.txt
+      - if: steps.passed.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: passed.txt
+          key: passed-${{ matrix.check }}-${{ steps.app.outputs.files }}

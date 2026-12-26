@@ -1,0 +1,10 @@
+[
+ {"rule": "A text that fits stays", "input": {"text": "Two words", "most": 9}, "expected": "Two words"},
+ {"rule": "Spaces and line breaks become one space", "input": {"text": "  Two\n\t words ", "most": 20}, "expected": "Two words"},
+ {"rule": "Cut after the last whole word", "input": {"text": "One two three", "most": 10}, "expected": "One two…"},
+ {"rule": "A cut exactly behind a word keeps it", "input": {"text": "One two three", "most": 8}, "expected": "One two…"},
+ {"rule": "A first word that is too long is cut inside", "input": {"text": "Extraordinary", "most": 6}, "expected": "Extra…"},
+ {"rule": "Room for one character", "input": {"text": "Long", "most": 1}, "expected": "…"},
+ {"rule": "No room", "input": {"text": "Long", "most": 0}, "expected": ""},
+ {"rule": "An empty text stays empty", "input": {"text": " \n ", "most": 5}, "expected": ""}
+]

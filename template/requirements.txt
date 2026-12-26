@@ -1,0 +1,4 @@
+# For the build programs on the PC. The two clang tools have the versions of desktop-app/ci/requirements.txt.
+-r desktop-app/ci/requirements.txt
+psutil
+pytest

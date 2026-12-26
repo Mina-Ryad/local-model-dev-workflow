@@ -1,0 +1,11 @@
+{
+ "id": "shorttext",
+ "name": "ShortText",
+ "module": "domain",
+ "agent": "service-builder",
+ "profile": "rules",
+ "reads": [
+  "tests/support/ExampleData.hpp"
+ ],
+ "reviewer": "service-reviewer"
+}

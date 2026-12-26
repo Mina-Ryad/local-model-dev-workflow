@@ -1,0 +1,7 @@
+[
+ {"rule": "Two thirds are rounded up", "input": {"part": 2, "whole": 3}, "expected": 67},
+ {"rule": "A half is rounded up", "input": {"part": 3, "whole": 8}, "expected": 38},
+ {"rule": "Only a finished whole gives 100", "input": {"part": 1999, "whole": 2000}, "expected": 99},
+ {"rule": "A negative part has no percent", "input": {"part": -1, "whole": 4}, "expected": null},
+ {"rule": "A negative whole has no percent", "input": {"part": 1, "whole": -4}, "expected": null}
+]
