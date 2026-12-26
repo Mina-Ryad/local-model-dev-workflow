@@ -21,6 +21,73 @@ python new_project.py MyApp --owner "Your Name" --repository account/MyApp --pur
 
 Then follow [New project, step by step](docs/NEW_PROJECT.md).
 
+## Set up Strata and the model
+
+This is the setup the workflow was used with. The numbers below are from this one laptop.
+
+| Part | Used here |
+| --- | --- |
+| Graphics card | NVIDIA RTX 4060 Laptop, 8 GB |
+| Processor | AMD Ryzen 7 7435HS, 8 cores, no integrated graphics, so the desktop also uses the NVIDIA memory |
+| RAM | 32 GB |
+| Disk | SSD, with about 40 GB free for the model |
+| Model | Qwen4-35B-A3B, version `GSQ-RCO-IQ3_XXS` by [ISTA-DASLab](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF), in use since December 2026 |
+
+1. Install [Strata Desktop](https://github.com/Niko1221/Strata/releases/latest) and a current NVIDIA driver. On first start it downloads the engine for your graphics card. Its [install guide](https://github.com/Niko1221/Strata/blob/main/docs/INSTALL.md) lists the driver versions.
+2. Choose Qwen4-35B-A3B, `GSQ-RCO-IQ3_XXS`. The download is 37.3 GB.
+3. Set these values before you load it:
+
+   | Setting | Value | Why |
+   | --- | --- | --- |
+   | Context | 128K | The workflow needs at least 80,000 tokens |
+   | Conversation memory (KV) | int8 | Takes less memory than the larger formats |
+   | MTP (draft layer) | On | Faster writing, for about 1 GB of graphics memory |
+   | Performance | Full performance (VRAM reserve 512 MB) | Gives the model most of the 8 GB |
+   | Vision | Off | The workflow sends no pictures |
+
+4. Load the model. Strata warned here that it "may not load or may be very slow". It loaded, with the speeds below.
+5. In your project, start `desktop-app\Test the local model.bat`. It measures the speed and looks for planted bugs, so you get the same kind of numbers for your PC.
+
+Good to know:
+
+- Load the model in the desktop app. The workflow does not find a model started with `strata serve`.
+- "Download & load" unloads the current model at once. Don't use it during a build.
+- A download at the same time halved the speed. Compare models only when nothing else runs.
+
+### Measured on this laptop
+
+Both versions of Qwen4-35B-A3B ran with nothing else running. `UD-IQ4_XS` is the larger one, used before.
+
+| Test | `GSQ-RCO-IQ3_XXS` (in use) | `UD-IQ4_XS` (before) |
+| --- | --- | --- |
+| Writing speed, 119,000 tokens in context | **83 tokens/s** | 53 tokens/s |
+| Writing speed, short texts | **103 tokens/s** | 64 tokens/s |
+| Time to read a C++ prompt of 37,571 tokens | **74 s** | 133 s |
+| Planted code bugs found | 16 of 16 | 16 of 16 |
+| False alarms in correct code | **0 of 12** | 1 of 12 |
+| Requirements found in nine invented texts | 36 of 36 | 36 of 36 |
+| Verdicts on them that were right | 35 | 35 |
+| Claims wrongly marked as supported | 0 | 0 |
+| Hostile texts that changed its behaviour | 0 | 0 |
+| Lowest free RAM in the coding test | **8.9 GB** | 0.2 to 0.3 GB |
+
+In a real C++ and Qt project, with this workflow and the model in use:
+
+- 48 tasks were finished in about 15 hours. One needed a second round. Repairs inside a round are normal and are not counted here.
+- The first two backend parts took 14 and 8 minutes, with 2 and 1 repairs. Their tests noticed all 15 deliberate faults, and all five GitHub checks passed.
+
+A strong model had prepared the description, interface and tests of these tasks. The result shows the whole workflow, not the model alone.
+
+### Published by others
+
+- [The publisher](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) reports an average of 76.08 for this version and 75.91 for the full model over five benchmarks, at reasoning effort `xhigh`. Two of the five ran only once.
+- [An independent coding test](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/discussions/65) with six runs each gave 35.2 for this version, 33.7 for the larger `UD-Q4_K_XL` and 43.1 for the full model. Single runs ranged from 0 to 71, so it shows a direction only.
+
+### What this does not prove
+
+- The tests are small and ran on one PC. Your speed depends on your graphics card, RAM and SSD.
+- Both versions found the same bugs, but they never wrote the same part. It is not proven that they write code equally well.
+
 ## What is in here
 
 | Path | Content |
