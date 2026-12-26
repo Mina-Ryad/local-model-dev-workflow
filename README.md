@@ -112,6 +112,10 @@ python tests/test_new_project.py
 
 They make a project in a temporary folder and run all its build tool tests. No model, compiler or network is used.
 
+## Contribute
+
+Ideas, bug reports and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Every change to `main` needs the approval of the owner, [Mina-Ryad](https://github.com/Mina-Ryad).
+
 ## License
 
-Private. All rights reserved, see [LICENSE](LICENSE).
+[MIT](LICENSE). You may use, change and share this repository, also in commercial work, as long as you keep the copyright and license text. The programs it uses, such as Strata, Qt, GCC, GoogleTest, clang-tidy, PlantUML and the language model, are not part of it and keep their own licenses.
