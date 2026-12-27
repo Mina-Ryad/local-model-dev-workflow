@@ -50,6 +50,14 @@ def create(values, target):
     (target / 'private/words.txt').write_text('', encoding='utf8')
 
 
+def git_knows_the_author():
+    """Without a name and an address Git refuses the first commit. True without Git, which first_commit reports."""
+    try:
+        return all(subprocess.run(['git', 'var', who], capture_output=True).returncode == 0 for who in ('GIT_AUTHOR_IDENT', 'GIT_COMMITTER_IDENT'))
+    except OSError:
+        return True
+
+
 def first_commit(target, name, repository):
     """The branches as desktop-app/docs/GIT.md describes them. Returns whether Git did it."""
     steps = (['init', '-q', '-b', 'main'], ['add', '--all'], ['commit', '-q', '-m', f'chore: Start {name} from the workflow template'],
@@ -72,6 +80,10 @@ def main(arguments=None):
     parser.add_argument('--into', type=Path, default=Path.cwd(), help='the folder that will hold the project folder')
     given = parser.parse_args(arguments)
     target = given.into / given.name
+    if not git_knows_the_author():
+        print('Git does not know your name and e-mail address yet, so nothing was created. Set them once, then start again:\n'
+              '  git config --global user.name "Your Name"\n  git config --global user.email "you@example.com"')
+        return 1
     try:
         create({'__APP_NAME__': given.name, '__OWNER__': given.owner, '__GITHUB_REPOSITORY__': given.repository, '__APP_PURPOSE__': given.purpose}, target)
     except ValueError as wrong:

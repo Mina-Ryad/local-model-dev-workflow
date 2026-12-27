@@ -2,7 +2,7 @@
 
 ## 1. Create it
 
-Run `new_project.py` as the [README](../README.md) shows. It makes the folder, fills in the placeholders and commits to `main` and `development`.
+Git needs your name and e-mail address first (`git config --global user.name` and `user.email`). Then run `new_project.py` as the [README](../README.md) shows. It makes the folder, fills in the placeholders and commits to `main` and `development`.
 
 | Placeholder | Meaning | Example |
 | --- | --- | --- |
@@ -16,18 +16,29 @@ The agents and skills keep these marks. The build program fills them in when it 
 ## 2. Prepare the PC
 
 1. Double-click `Set up this PC.bat`. It needs Python 3.13 or newer and makes `.venv`.
-2. The compiler and Qt belong in `toolchain\msys64`: install MSYS2 there and then the UCRT64 packages that `.github/workflows/quality.yml` lists. A project that already has them can share them:
+2. The compiler and Qt belong in `toolchain\msys64`: install MSYS2 there. Then open its "UCRT64" window and run:
+
+   ```bash
+   pacman -Syu
+   pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,ccache,gtest,qt6-base,qt6-declarative,qt6-svg,qt6-tools}
+   ```
+
+   The first command can close the window. Open it again then, and run the second one.
+
+   A project that already has them can share them:
 
    ```powershell
    New-Item -ItemType Junction -Path D:\MyApp\toolchain -Target D:\OtherApp\toolchain
    ```
 
-3. PlantUML and Doxygen are only needed for the design documents and the documentation page.
+3. PlantUML, Doxygen and Graphviz are only needed for the design documents and the documentation page. They are found on the PATH, PlantUML also in `%LOCALAPPDATA%\Programs\PlantUML`, and the other two in `tools\doxygen` and `tools\graphviz\bin` of the project.
 4. Double-click `desktop-app\Build and open the app.bat`. All tests must pass.
 
 ## 3. Try the loop once
 
 Load a model with at least 80,000 tokens of context in Strata Desktop and start `desktop-app\Build screens with local AI.bat`. The plan holds one small open task, `ShortText`. When it is finished, model, compiler, tests, review and planted faults work together. Remove it later if the app does not need it.
+
+The build opens more windows: the live view, one that saves finished tasks and one that restarts the build after a failure. Until step 8 is done, the save window commits on your PC and says that nothing could be pushed. `desktop-app\Stop build.bat` ends the build and closes its windows within about two minutes. The save window and the restart window stay open for the next build. Close them by hand when you don't need them.
 
 Only one build may use the model at a time. Stop the build of another project first.
 

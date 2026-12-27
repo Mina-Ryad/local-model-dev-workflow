@@ -1,32 +1,32 @@
 # Add a screen
 
-Copy a finished screen as the pattern. For a screen named Fit:
+Copy a finished screen as the pattern. For a screen named Notes:
 
-1. Create `screens/fit` with this content.
+1. Create `screens/notes` with this content.
 
    ```
    CMakeLists.txt
-   src/FitModel.hpp and FitModel.cpp
-   qml/FitPage.qml
-   tests/FitModelTest.cpp and tst_FitPage.qml
+   src/NotesModel.hpp and NotesModel.cpp
+   qml/NotesPage.qml
+   tests/NotesModelTest.cpp and tst_NotesPage.qml
    ```
 
 2. Write `CMakeLists.txt`.
 
    ```cmake
-   app_add_screen(Fit
+   app_add_screen(Notes
        MODEL_SOURCES
-           src/FitModel.cpp
-           src/FitModel.hpp
-       QML qml/FitPage.qml
-       TESTS tests/FitModelTest.cpp
-       QML_TESTS tests/tst_FitPage.qml
+           src/NotesModel.cpp
+           src/NotesModel.hpp
+       QML qml/NotesPage.qml
+       TESTS tests/NotesModelTest.cpp
+       QML_TESTS tests/tst_NotesPage.qml
    )
    ```
 
-3. Add `add_subdirectory(fit)` to `screens/CMakeLists.txt`.
+3. Add `add_subdirectory(notes)` to `screens/CMakeLists.txt`.
 
-4. Write the expected results for the sample data in `plan/acceptance/fit.json`. The app test compares them with the screen. It also wants checks with other data in `plan/hidden/fit.json`, which the local model never sees.
+4. Write the expected results for the sample data in `plan/acceptance/notes.json`. The app test compares them with the screen. It also wants checks with other data in `plan/hidden/notes.json`, which the local model never sees.
 
 The sidebar lists the screens and finds the page by its name, `<Name>Page.qml`. To remove a screen, delete its folder and its line.
 

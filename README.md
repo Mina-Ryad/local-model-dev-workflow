@@ -78,6 +78,28 @@ In a real C++ and Qt project, with this workflow and the model in use:
 
 A strong model had prepared the description, interface and tests of these tasks. The result shows the whole workflow, not the model alone.
 
+### Tried with a new project
+
+On 27 December 2026 a new project was made from version 0.1.0 of this template on the same laptop, with the same model. Another program was compiling at the same time, so the times are approximate.
+
+| Step | Result |
+| --- | --- |
+| C++ starter on Windows (GCC 16.2) | Compiled and tested in 17 s, all tests passed |
+| `ShortText`, the small example task | Built by the local model in 8 minutes, on the first attempt with 1 repair |
+| Its tests | 16 of 16 passed. 14 of them were written from the description by an agent that had not seen the code |
+| Hidden examples | 8 of 8 passed |
+| Deliberate faults | 6 of 6 noticed by the tests |
+| Speed | About 94 tokens/s on average, reading included |
+
+What did not work, and is repaired since then:
+
+- `new_project.py` stopped halfway when Git did not know a name and an e-mail address.
+- clang-tidy and clang-format were left out without a message, because the build looked for them in the wrong folder. So the finished code had never been analysed: clang-tidy found 1 problem in it afterwards, and the check on GitHub would have failed. The repaired step has not run with the local model yet.
+- `Stop build.bat` left the windows open when the build had already ended.
+- Before the first push, the save window showed an error of Git that nobody could understand.
+
+This was one small task. A larger app, a window and screens have not been built from the template yet, and its GitHub workflow has not run on GitHub.
+
 ### Published by others
 
 - [The publisher](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) reports an average of 76.08 for this version and 75.91 for the full model over five benchmarks, at reasoning effort `xhigh`. Two of the five ran only once.

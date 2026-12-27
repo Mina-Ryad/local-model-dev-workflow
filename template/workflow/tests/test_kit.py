@@ -54,22 +54,22 @@ class Files(unittest.TestCase):
         self.assertEqual(build_screens.parse_files('=== FILE: src/A.hpp ===\nint a;'), {})
 
     def test_only_paths_of_the_screen_are_accepted(self):
-        for path in ('src/FitModel.hpp', 'src/FitRowModel.cpp', 'qml/FitRow.qml', 'tests/FitModelTest.cpp', 'tests/tst_FitPage.qml'):
-            self.assertTrue(guard.allowed_path(path, 'Fit'), path)
-        for path in ('../FitModel.cpp', 'src/../../x.cpp', 'CMakeLists.txt', 'src/OtherModel.cpp', '/etc/x', 'C:/x.cpp', 'tests/x.py'):
-            self.assertFalse(guard.allowed_path(path, 'Fit'), path)
+        for path in ('src/NotesModel.hpp', 'src/NotesRowModel.cpp', 'qml/NotesRow.qml', 'tests/NotesModelTest.cpp', 'tests/tst_NotesPage.qml'):
+            self.assertTrue(guard.allowed_path(path, 'Notes'), path)
+        for path in ('../NotesModel.cpp', 'src/../../x.cpp', 'CMakeLists.txt', 'src/OtherModel.cpp', '/etc/x', 'C:/x.cpp', 'tests/x.py'):
+            self.assertFalse(guard.allowed_path(path, 'Notes'), path)
 
 
 class Guard(unittest.TestCase):
-    OWN = {'src/FitModel.hpp': ''}
+    OWN = {'src/NotesModel.hpp': ''}
 
-    def refused(self, text, path='src/FitModel.cpp'):
-        return guard.problems(path, text, self.OWN, 'Fit')
+    def refused(self, text, path='src/NotesModel.cpp'):
+        return guard.problems(path, text, self.OWN, 'Notes')
 
     def test_normal_code_passes(self):
-        self.assertEqual(self.refused('#include "FitModel.hpp"\n#include <algorithm>\n#include <QPointer>\n'
+        self.assertEqual(self.refused('#include "NotesModel.hpp"\n#include <algorithm>\n#include <QPointer>\n'
                                       '#include <app/ui/Workspace.hpp>\n// system() is only mentioned here\nint f() { return 1; }\n'), [])
-        self.assertEqual(self.refused('import QtQuick\nimport App.Ui\nimport App.Fit\nItem {}\n', 'qml/FitPage.qml'), [])
+        self.assertEqual(self.refused('import QtQuick\nimport App.Ui\nimport App.Notes\nItem {}\n', 'qml/NotesPage.qml'), [])
 
     def test_code_that_reaches_outside_is_refused(self):
         for text in ('#include <QProcess>', '#include <cstdlib>', '#include "../../x.hpp"', '#define X system', 'void f() { system("x"); }',
@@ -83,42 +83,42 @@ class Guard(unittest.TestCase):
     def test_pages_that_reach_outside_are_refused(self):
         for text in ('import Qt.labs.platform', 'import "../x"', 'Item { property var x: new XMLHttpRequest() }',
                      'Image { source: "https://example.com/a.png" }', 'Item { Component.onCompleted: Qt.openUrlExternally("x") }'):
-            self.assertTrue(self.refused(text, 'qml/FitPage.qml'), text)
+            self.assertTrue(self.refused(text, 'qml/NotesPage.qml'), text)
 
 
     def test_text_that_could_be_read_as_html_is_refused(self):
         good = 'Text { textFormat: Text.PlainText; text: qsTr("a } b"); Behavior on opacity { NumberAnimation {} } }'
-        self.assertEqual(self.refused(good, 'qml/FitPage.qml'), [])
-        self.assertEqual(self.refused('StatusLabel { text: "a" } ChoiceBox { model: 3 }', 'qml/FitPage.qml'), [])
+        self.assertEqual(self.refused(good, 'qml/NotesPage.qml'), [])
+        self.assertEqual(self.refused('StatusLabel { text: "a" } ChoiceBox { model: 3 }', 'qml/NotesPage.qml'), [])
         for text in ('Text { text: "a" }', 'Label { text: "a" }', 'Button { contentItem: Text { text: "a" } }',
                      'Text { Item { property int textFormat: Text.PlainText } }', good.replace('Plain', 'Rich'), 'ComboBox { model: 3 }',
                      'Text { text: "textFormat: Text.PlainText" }'):
-            self.assertTrue(self.refused(text, 'qml/FitPage.qml'), text)
-        self.assertEqual(self.refused('Text { text: "a" }', 'tests/tst_FitPage.qml'), [])
+            self.assertTrue(self.refused(text, 'qml/NotesPage.qml'), text)
+        self.assertEqual(self.refused('Text { text: "a" }', 'tests/tst_NotesPage.qml'), [])
 
     def test_a_function_that_does_not_exist_is_refused(self):
         text = 'TestCase { function rows() { return findChildren(page, "a") } }'
-        self.assertIn('itemsNamed', self.refused(text, 'tests/tst_FitPage.qml')[0])
-        self.assertEqual(self.refused(text.replace('findChildren', 'itemsNamed'), 'tests/tst_FitPage.qml'), [])
+        self.assertIn('itemsNamed', self.refused(text, 'tests/tst_NotesPage.qml')[0])
+        self.assertEqual(self.refused(text.replace('findChildren', 'itemsNamed'), 'tests/tst_NotesPage.qml'), [])
 
     def test_a_loop_that_an_older_qt_refuses_is_named(self):
         text = 'TestCase { function rows() { for (const child of page.children) use(child) } }'
-        self.assertIn('older Qt', self.refused(text, 'tests/tst_FitPage.qml')[0])
-        self.assertEqual(self.refused(text.replace('page.children', 'names'), 'tests/tst_FitPage.qml'), [])
+        self.assertIn('older Qt', self.refused(text, 'tests/tst_NotesPage.qml')[0])
+        self.assertEqual(self.refused(text.replace('page.children', 'names'), 'tests/tst_NotesPage.qml'), [])
 
     def test_a_check_that_cannot_fail_is_refused(self):
-        self.assertTrue(self.refused('TEST(A, B) { EXPECT_TRUE(true); }', 'tests/FitModelTest.cpp'))
-        self.assertTrue(self.refused('TestCase { function test_a() { verify(true) } }', 'tests/tst_FitPage.qml'))
-        self.assertFalse(self.refused('TEST(A, B) { EXPECT_TRUE(ready); }', 'tests/FitModelTest.cpp'))
+        self.assertTrue(self.refused('TEST(A, B) { EXPECT_TRUE(true); }', 'tests/NotesModelTest.cpp'))
+        self.assertTrue(self.refused('TestCase { function test_a() { verify(true) } }', 'tests/tst_NotesPage.qml'))
+        self.assertFalse(self.refused('TEST(A, B) { EXPECT_TRUE(ready); }', 'tests/NotesModelTest.cpp'))
 
     def test_counts_test_cases_and_checks(self):
-        files = {'tests/FitModelTest.cpp': 'TEST_F(A, B) { EXPECT_EQ(1, x); ASSERT_TRUE(y); }\n// TEST(C, D)',
-                 'tests/tst_FitPage.qml': 'function test_a_data() {}\nfunction test_a() { compare(a, 1); verify(b) }', 'src/FitModel.cpp': 'verify(x)'}
+        files = {'tests/NotesModelTest.cpp': 'TEST_F(A, B) { EXPECT_EQ(1, x); ASSERT_TRUE(y); }\n// TEST(C, D)',
+                 'tests/tst_NotesPage.qml': 'function test_a_data() {}\nfunction test_a() { compare(a, 1); verify(b) }', 'src/NotesModel.cpp': 'verify(x)'}
         self.assertEqual(guard.strength(files), (2, 4))
 
     def test_faults_are_spread_and_change_one_line_each(self):
         code = '\n'.join(f'    if (a == {i}) return true;' for i in range(20))
-        found = guard.faults({'src/FitModel.cpp': '// a == b\n' + code, 'tests/FitModelTest.cpp': 'a == b'}, 5)
+        found = guard.faults({'src/NotesModel.cpp': '// a == b\n' + code, 'tests/NotesModelTest.cpp': 'a == b'}, 5)
         self.assertEqual([number for _, number, _, _ in found], [1, 6, 11, 15, 20])
         self.assertEqual(found[0][3], '    if (a != 0) return true;')
 
@@ -197,15 +197,15 @@ class Documentation(unittest.TestCase):
 
     def test_a_long_step_without_the_model_shows_how_far_it_is(self):
         status = Status(self.dir)
-        status.step('fit', 'Checking the tests with deliberate faults')
+        status.step('notes', 'Checking the tests with deliberate faults')
         status.part(3, 5)
         self.assertEqual(status.state['now']['part'], [3, 5])
-        status.step('fit', 'Testing')
+        status.step('notes', 'Testing')
         self.assertNotIn('part', status.state['now'])
 
     def test_a_document_with_invented_names_is_corrected_and_comments_leave_the_code_alone(self):
-        self.assertEqual(self.work(self.GOOD + '`JobEngine`', self.GOOD, self.NOTES), dict(architecture='built', comments='built'))
-        self.assertIn('JobEngine', self.asked[1].split('PROBLEMS')[1])
+        self.assertEqual(self.work(self.GOOD + '`TaskEngine`', self.GOOD, self.NOTES), dict(architecture='built', comments='built'))
+        self.assertIn('TaskEngine', self.asked[1].split('PROBLEMS')[1])
         saved = (self.dir / 'docs/design/architecture.md').read_text(encoding='utf8')
         self.assertIn('![Dependencies: component diagram](diagrams/architecture-1.svg)', saved)
         self.assertNotIn('```', saved)
@@ -221,7 +221,7 @@ class Documentation(unittest.TestCase):
         def problems(text):
             return write_docs.diagram_problems(text, diagrams.drawings(text, fake_draw), write_docs.DIAGRAMS['lowlevel'], {'HomeModel'})
         self.assertEqual(problems(self.CHAPTER), [])
-        self.assertIn('JobEngine', problems(self.CHAPTER.replace('class HomeModel', 'class JobEngine'))[0])
+        self.assertIn('TaskEngine', problems(self.CHAPTER.replace('class HomeModel', 'class TaskEngine'))[0])
         self.assertIn('States', problems(self.CHAPTER.replace('[*] --> Idle', 'A -> B : x'))[0])
         self.assertIn('Timing', problems(self.CHAPTER.replace('Not applicable: ', ''))[0])
         self.assertIn('Classes', problems(self.CHAPTER.replace('```plantuml\nclass HomeModel\n```', 'Not applicable: no classes'))[0])
@@ -617,8 +617,10 @@ class GoingOn(Work):
 
 class KeptGoing(Work):
     """The watcher beside the build."""
-    PROGRAMS = [(1, rf'cmd /c ""D:\{library.ROOT.name}\desktop-app\Start build without asking.bat" "'), (2, r'"..\.venv\Scripts\python.exe" -u "..\workflow\kit\build_screens.py" --yes'),
-                (3, rf'python.exe D:\{library.ROOT.name}\workflow\kit\save_to_git.py'), (4, r'python.exe C:\else\watch.py')]
+    PROGRAMS = [(1, rf'cmd /c ""{library.ROOT}\desktop-app\Start build without asking.bat" "'),
+                (2, rf'"..\.venv\Scripts\python.exe" -u "{library.ROOT}\desktop-app\..\workflow\kit\build_screens.py" --yes'),
+                (3, rf'python.exe {library.ROOT}\workflow\kit\save_to_git.py'), (4, r'python.exe C:\else\watch.py'),
+                (5, r'python.exe -u "C:\Another\desktop-app\..\workflow\kit\build_screens.py" --yes')]
 
     def setUp(self):
         super().setUp()
@@ -671,10 +673,24 @@ class KeptGoing(Work):
 
     def test_a_stop_on_purpose_stays(self):
         (self.runs / 'stop').write_text('')
-        self.assertEqual((self.looks(), self.did), ('', []))
         self.keeper.running = lambda: True
         self.assertIn('as asked', self.looks(1))
-        self.assertEqual(self.did, [1, 2])
+        self.keeper.running = lambda: False
+        self.assertEqual((self.looks(4), self.did), ('', [1, 2]))
+
+    def test_a_stop_after_the_end_closes_the_windows_once(self):
+        items = [i['id'] for g in self.keeper.plan['groups'] for i in g['items'] if i.get('builder') in ('local', 'docs')]
+        self.state({}, **dict.fromkeys(items, 'built'))
+        self.assertEqual((self.looks(), self.did), ('', []))
+        (self.runs / 'stop').write_text('')
+        self.assertIn('windows of the build were closed', self.looks(1))
+        self.assertEqual((self.looks(3), self.did), ('', [1, 2]))
+
+    def test_the_start_files_name_their_programs_with_the_full_path(self):
+        for name in ('Build screens with local AI.bat', 'Watch the model think.bat'):
+            for line in (library.ROOT / 'desktop-app' / name).read_text(encoding='utf8').splitlines():
+                if '.py"' in line:
+                    self.assertRegex(line.replace('%~dp0', str(library.ROOT) + '\\desktop-app\\'), keep_building.OURS)
 
     def test_finished_work_is_left_alone(self):
         items = [i['id'] for g in self.keeper.plan['groups'] for i in g['items'] if i.get('builder') in ('local', 'docs')]
@@ -865,8 +881,8 @@ class Learning(Work):
         self.assertEqual(self.lessons().text(), '')
 
     def test_acceptance_messages_name_the_real_difference(self):
-        text = 'The tests failed:\n/x/AcceptanceTest.cpp:104: Failure\nFailed\nFitModel, check 2: score is "88" but must be "88%"'
-        self.assertEqual(build_screens.signature(text), 'FitModel, check 2: score is "88" but must be "88%"')
+        text = 'The tests failed:\n/x/AcceptanceTest.cpp:104: Failure\nFailed\nNotesModel, check 2: total is "8" but must be "8 notes"'
+        self.assertEqual(build_screens.signature(text), 'NotesModel, check 2: total is "8" but must be "8 notes"')
 
     def test_a_repair_teaches_the_next_screen(self):
         broken = {**GOOD, 'src/AModel.cpp': 'int a = broken;\n'}

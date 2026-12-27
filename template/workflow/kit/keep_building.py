@@ -19,8 +19,9 @@ from progress import QWEN                                        # noqa: E402
 START = ROOT / 'desktop-app/Start build without asking.bat'
 QUIET = 45 * 60      # Seconds without any sign of life. A request to the model may take 30 minutes.
 MOST_STARTS = 3      # Starts without one more finished task. After that a person or Claude has to look.
-OURS = re.compile(r'workflow\\kit\\(build_screens|write_docs|watch)\.py|' + re.escape(ROOT.name) + r'\\desktop-app\\'
-                  r'(Start build without asking|Build screens with local AI|Watch the model think)\.bat', re.I)
+# Only the programs of this project. The start files name them with the full path, because another project can run at the same time.
+OURS = re.compile(r'(?<!\w)' + re.escape(str(ROOT)) + r'\\desktop-app\\(?:\.\.\\workflow\\kit\\(?:build_screens|write_docs|watch)\.py|'
+                  r'(?:Start build without asking|Build screens with local AI|Watch the model think)\.bat)', re.I)
 
 
 def read(path):
@@ -47,6 +48,7 @@ class Keeper:
     def __init__(self, app, start, listing=programs, close=end, tell=alert, clock=time.time, say=print):
         self.runs, self.plan_file, self.plan = app / 'plan/runs', app / 'plan/plan.json', read(app / 'plan/plan.json')
         self.start_file, self.listing, self.close, self.tell, self.clock, self.say = start, listing, close, tell, clock, say
+        self.tidied = False  # Whether the windows were closed after the file "stop" appeared.
         self.absent = 0      # Looks in a row without a build. One look can fall between two of its programs.
 
     def running(self):
@@ -76,13 +78,18 @@ class Keeper:
         state, asked, held = read(self.runs / 'state.json'), (self.runs / 'start').exists(), (self.runs / 'stop').exists()
         self.plan = read(self.plan_file) or self.plan     # Claude may have finished a task, so that others can start.
         states, now = self.states(state), state.get('now') or {}
+        self.tidied = self.tidied and held
         if self.running():
             self.absent = 0
             if held:
                 self.stop_programs()
+                self.tidied = True
                 return 'The build was stopped, as asked'
             return self.again(states, 'The build gave no sign of life') if self.hangs(state) else ''
         self.absent += 1
+        if held and not asked and self.absent >= 2 and not self.tidied:
+            self.tidied = True     # The build had ended before. Its windows wait for a key and would stay open.
+            return 'The windows of the build were closed, as asked' if self.stop_programs() else ''
         if self.absent < 2 or not state or held and not asked:
             return ''
         if asked:
@@ -94,11 +101,11 @@ class Keeper:
         return self.again(states, 'The build was gone')
 
     def stop_programs(self):
-        """Ends the programs of the build and closes their windows."""
-        found = self.listing()
-        for number, line in found:
-            if OURS.search(line):
-                self.close(number)
+        """Ends the programs of the build and closes their windows. Returns how many there were."""
+        found = [number for number, line in self.listing() if OURS.search(line)]
+        for number in found:
+            self.close(number)
+        return len(found)
 
     def again(self, states, reason):
         built, known = sum(s == 'built' for s in states.values()), read(self.runs / 'keeper.json')

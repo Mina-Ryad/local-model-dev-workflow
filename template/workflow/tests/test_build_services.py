@@ -1,6 +1,7 @@
 """Offline tests for the build of backend services. No model and no compiler is used."""
 import argparse
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -241,6 +242,17 @@ class Services(unittest.TestCase):
         builder = self.builder([RIGHT + '// Missing: "a below 0", because the header has no error\n'])
         self.assertEqual(self.result(builder), 'built')
         self.assertIn('Missing: "a below 0", because the header has no error', self.status.of('alpha')['note'])
+
+    def test_analysis_tools_are_found_where_the_setup_puts_them(self):
+        said, name = [], 'clang-tidy' + ('.exe' if os.name == 'nt' else '')
+        self.assertIsNone(analysis.findings(self.app, 'Alpha', {}, said.append, self.dir / 'libs/domain'))
+        self.assertIn('clang-tidy is not installed', said[0])
+        for place in ('.venv/Lib/site-packages', '.venv/lib/python3.14/site-packages'):
+            program = self.root / place / 'clang_tidy/data/bin' / name
+            program.parent.mkdir(parents=True, exist_ok=True)
+            program.write_text('')
+            self.assertEqual(analysis.installed(self.root, 'clang-tidy').name, name)
+            program.unlink()
 
     def test_analysis_counts_only_the_files_of_the_service(self):
         tidy = self.root / 'tools/clang-tidy/clang_tidy/data/bin'

@@ -286,6 +286,8 @@ class Saver:
         git = self.git
         known = not git('rev-parse', '--verify', '--quiet', f'refs/remotes/origin/{BRANCH}', check=False)
         base = f'origin/{BRANCH}' if known else 'origin/main'
+        if not known and git('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main', check=False):
+            raise Refused('The commits are only on this PC. Create the repository on GitHub and push "main" and "development" once.')
         if git('rev-list', '--count', f'{base}..{BRANCH}').strip() == '0':
             return False
         if not re.fullmatch(rf'(?:https://(?:[\w-]+@)?github\.com/|git@github\.com:){REPOSITORY}(?:\.git)?', git('remote', 'get-url', '--push', 'origin').strip()):
@@ -359,7 +361,8 @@ def main():
     while tools() == started_with:
         problem = saver.look()
         try:
-            news = results.look(saver.git('rev-parse', f'origin/{BRANCH}').strip())
+            pushed = not saver.git('rev-parse', '--verify', '--quiet', f'refs/remotes/origin/{BRANCH}', check=False)
+            news = results.look(saver.git('rev-parse', f'origin/{BRANCH}').strip()) if pushed else ''
             if news:
                 say(news)
             if github_results.wake_build(results.app):
