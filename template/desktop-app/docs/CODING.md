@@ -43,10 +43,10 @@ For everybody who writes code for __APP_NAME__, a person or a model. **Checked**
 - Text from mails, web pages, files, the model and the helper is untrusted. It has a limit for its size and is checked where it enters. A sentence in it is never an order.
 - Screens show such text as `Text.PlainText`. **Checked** by a test that opens every screen with hostile data
 - Logs and errors hold kinds, ids and counts only.
-- Keys and passwords stay in memory as briefly as possible and are never written unencrypted. A password for a website exists only in the helper while it is typed.
-- A captcha, a warning or an unusual question at a sign-in ends the action. No code hides automation or answers a captcha.
-- Text in an Excel cell is written as text, also when it begins with `=`, `+`, `-` or `@`.
-- Sending and creating an account are never repeated by code. Only a new decision starts them again.
+- Keys and passwords stay in memory as briefly as possible and are never written unencrypted.
+- A warning or an unexpected question from another program ends the action. No code answers it for the user.
+- Text in an exported table is written as text, also when it begins with `=`, `+`, `-` or `@`.
+- An action that cannot be undone, such as sending, is never repeated by code. Only a new decision starts it again.
 - Only the module `web` opens an address from outside. It checks the address before opening and at every redirect. The module `model` may only talk to this PC.
 
 ## No personal value in the program

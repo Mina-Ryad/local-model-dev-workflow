@@ -8,15 +8,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'kit'))
 import github_results as results                                 # noqa: E402
 
-SCREENS = {'activity', 'fit'}
+SCREENS = {'activity', 'notes'}
 RUNNER = '/home/runner/work/Example/Example/desktop-app/'
 PAGE = f'''      Start  7: activity_page
  7/12 Test  #7: activity_page ....................***Failed    0.17 sec
 PASS   : pages::ActivityPage::initTestCase()
 FAIL!  : pages::ActivityPage::test_showsOnlyProblems() Uncaught exception: Type error
    Loc: [{RUNNER}screens/activity/tests/tst_ActivityPage.qml(39)]
-      Start  8: fit_page
- 8/12 Test  #8: fit_page .........................   Passed    0.17 sec
+      Start  8: notes_page
+ 8/12 Test  #8: notes_page .........................   Passed    0.17 sec
 '''
 APP = f'''12/12 Test #12: app ..............................***Failed    2.64 sec
 [ RUN      ] AcceptanceTest.ModelsShowTheSampleDataAsSpecified
@@ -29,7 +29,7 @@ ActivityModel, check 3: entries, row 1: message is "Two" but must be "One"
 [ RUN      ] AcceptanceTest.RulesHoldForHiddenData
 {RUNNER}tests/AcceptanceTest.cpp:101: Failure
 Failed
-FitModel, hidden check: this rule of the specification does not always hold: newest first
+NotesModel, hidden check: this rule of the specification does not always hold: newest first
 The check uses other data than the sample. Read the rule again and test it with your own data.
 row 1 is "The disk is nearly full"
 
@@ -44,11 +44,11 @@ Direct leak of 240 byte(s) in 1 object(s) allocated from:
     #1 0x7f60e1147c19 in QImageData::create(QSize const&, QImage::Format) (/lib/x86_64-linux-gnu/libQt6Gui.so.6+0x147c19) (BuildId: 500dda7095f4)
 '''
 LINT = f'''[1/9] Linting
-{RUNNER}screens/fit/src/FitModel.hpp:12:9: error: unused variable 'x' [bugprone-x,-warnings-as-errors]
-{RUNNER}screens/fit/src/FitModel.hpp:12:9: error: unused variable 'x' [bugprone-x,-warnings-as-errors]
+{RUNNER}screens/notes/src/NotesModel.hpp:12:9: error: unused variable 'x' [bugprone-x,-warnings-as-errors]
+{RUNNER}screens/notes/src/NotesModel.hpp:12:9: error: unused variable 'x' [bugprone-x,-warnings-as-errors]
 {RUNNER}libs/web/src/Client.cpp:3:1: error: bad [bugprone-y,-warnings-as-errors]
 '''
-COVERAGE = '''screens/fit/src/FitModel.cpp                  40      20    50%   12-14,20
+COVERAGE = '''screens/notes/src/NotesModel.cpp                  40      20    50%   12-14,20
 screens/activity/src/ActivityModel.cpp        45      41    91%   21,23
 TOTAL                                        629     594    88%
 failed minimum line coverage (got 88.0%, minimum 90.0%)
@@ -70,18 +70,18 @@ class Reading(unittest.TestCase):
         found = self.read(PAGE)
         self.assertEqual(list(found), ['screens/activity'])
         self.assertIn('Type error\n   Loc: [screens/activity/tests/tst_ActivityPage.qml(39)]', found['screens/activity'])
-        for noise in ('runner', 'another step', 'after the check', 'fit_page'):
+        for noise in ('runner', 'another step', 'after the check', 'notes_page'):
             self.assertNotIn(noise, found['screens/activity'])
 
     def test_windows_paths_are_shortened_too(self):
-        text = 'D:\\a\\Example\\Example\\desktop-app\\screens\\fit\\src\\FitModel.cpp:3:1: error: bad'
-        self.assertEqual(self.read(text), {'screens/fit': 'screens/fit/src/FitModel.cpp:3:1: error: bad'})
+        text = 'D:\\a\\Example\\Example\\desktop-app\\screens\\notes\\src\\NotesModel.cpp:3:1: error: bad'
+        self.assertEqual(self.read(text), {'screens/notes': 'screens/notes/src/NotesModel.cpp:3:1: error: bad'})
 
     def test_acceptance_checks_belong_to_the_screen_they_name(self):
         found = self.read(APP)
-        self.assertEqual(set(found), {'screens/activity', 'screens/fit'})
+        self.assertEqual(set(found), {'screens/activity', 'screens/notes'})
         self.assertIn('check 3: entries', found['screens/activity'])
-        self.assertNotIn('ActivityModel', found['screens/fit'])
+        self.assertNotIn('ActivityModel', found['screens/notes'])
 
     def test_a_leak_inside_qt_is_not_given_to_the_model(self):
         self.assertEqual(list(self.read(LEAK)), [''])
@@ -90,11 +90,11 @@ class Reading(unittest.TestCase):
 
     def test_findings_are_listed_once_and_sorted_by_part(self):
         found = self.read(LINT, 'Static analysis')
-        self.assertEqual((set(found), found['screens/fit'].count('unused')), ({'screens/fit', 'libs/web'}, 1))
+        self.assertEqual((set(found), found['screens/notes'].count('unused')), ({'screens/notes', 'libs/web'}, 1))
 
     def test_coverage_names_the_lines_that_no_test_reaches(self):
         self.assertEqual(self.read(COVERAGE, 'Test coverage'),
-                         {'screens/fit': 'screens/fit/src/FitModel.cpp: the tests reach 50% of the lines. Not reached: 12-14,20'})
+                         {'screens/notes': 'screens/notes/src/NotesModel.cpp: the tests reach 50% of the lines. Not reached: 12-14,20'})
 
     def test_an_unknown_failure_keeps_its_last_lines_and_no_owner(self):
         self.assertEqual(self.read('CMake could not find Qt'), {'': 'CMake could not find Qt'})
@@ -112,7 +112,7 @@ class Work(unittest.TestCase):
         for name in SCREENS:
             (self.app / 'screens' / name).mkdir(parents=True)
         self.put('plan/hidden/data.json', dict(activity=['The disk is nearly full', 'Known message'], rule='newest first'))
-        self.put('plan/acceptance/fit.json', ['Known message'])
+        self.put('plan/acceptance/notes.json', ['Known message'])
         self.jobs = [('Windows build and tests', 'failure', 'Run bash desktop-app/ci/check.sh windows', PAGE + APP), ('Test coverage', 'success', '', '')]
         self.run = dict(id=7, run_attempt=1, head_sha='c1', status='completed', conclusion='failure', html_url='https://github.com/x')
         self.now, self.asked = 0, []
@@ -143,7 +143,7 @@ class Work(unittest.TestCase):
 
 class Fetching(Work):
     def test_a_red_run_is_saved_without_hidden_data(self):
-        self.assertEqual(self.results.look('c1'), 'GitHub: red. screens/activity, screens/fit')
+        self.assertEqual(self.results.look('c1'), 'GitHub: red. screens/activity, screens/notes')
         saved = (self.runs / 'github.json').read_text(encoding='utf8')
         self.assertIn('does not always hold: newest first', saved)
         self.assertNotIn('nearly full', saved)
@@ -196,7 +196,7 @@ class Repairing(Work):
             self.assertNotIn('screens/activity', [r.owner for r in self.open()])
             self.assertNotIn('screens/activity', [owner for owner, _ in results.for_claude(self.app)])     # It waits for GitHub.
             self.next_run(7 + number, f'c{1 + number}')
-        self.assertEqual([r.owner for r in self.open()], ['screens/fit'])
+        self.assertEqual([r.owner for r in self.open()], ['screens/notes'])
         self.assertEqual([owner for owner, _ in results.for_claude(self.app)], ['screens/activity'])
         self.next_run(20, 'c20', 'success')
         self.open()
@@ -209,7 +209,7 @@ class Repairing(Work):
         results.tried(self.app, self.open()[0], False)
         self.assertEqual([owner for owner, _ in results.for_claude(self.app)], ['screens/activity'])
         self.next_run(8, 'c2')
-        self.assertEqual([r.owner for r in self.open()], ['screens/fit'])
+        self.assertEqual([r.owner for r in self.open()], ['screens/notes'])
 
     def test_a_screen_that_changed_since_then_is_left_alone(self):
         self.results.look('c1')

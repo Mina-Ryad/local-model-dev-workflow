@@ -13,7 +13,7 @@ SERIOUS = ('bugprone-', 'clang-analyzer-', 'performance-', 'Quick.')
 
 
 class Finding(NamedTuple):
-    path: str        # Inside the folder of the screen or module, such as src/FitModel.cpp
+    path: str        # Inside the folder of the screen or module, such as src/NotesModel.cpp
     line: int
     check: str
     text: str
@@ -27,9 +27,10 @@ class Finding(NamedTuple):
 
 
 def installed(root, name):
-    """The tools have their own folder, so the compiler's folder stays as it is. None when one is not installed."""
-    path = root / 'tools/clang-tidy' / name.replace('-', '_') / 'data/bin' / (name + ('.exe' if os.name == 'nt' else ''))
-    return path if path.is_file() else None
+    """In .venv, where "Set up this PC.bat" puts it, or in a folder of its own. None when one is not installed."""
+    inside = Path(name.replace('-', '_')) / 'data/bin' / (name + ('.exe' if os.name == 'nt' else ''))
+    places = root / 'tools/clang-tidy', root / '.venv/Lib/site-packages', *(root / '.venv/lib').glob('python*/site-packages')
+    return next((place / inside for place in places if (place / inside).is_file()), None)
 
 
 def read_tidy(output, folder):
@@ -74,6 +75,7 @@ def findings(app, name, files, say=lambda text: None, module=None):
     root, folder = app.dir.parent, module or app.screen(name)
     program = installed(root, 'clang-tidy')
     if not program or not (app.build / 'compile_commands.json').is_file():
+        say('The static analysis was left out: ' + ('there is no compile_commands.json' if program else 'clang-tidy is not installed'))
         return None
     found = []
     options = ['-p', str(app.build), '--quiet', '--extra-arg=-Wno-unknown-warning-option']

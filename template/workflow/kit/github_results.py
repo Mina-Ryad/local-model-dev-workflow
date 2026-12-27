@@ -44,7 +44,7 @@ SECRET_CHECK = re.compile(r'\w+Model, hidden check: this rule of the specificati
 
 
 class Failure(NamedTuple):
-    owner: str       # 'screens/fit', 'libs/web', or '' when no single part of the app is the cause
+    owner: str       # 'screens/notes', 'libs/web', or '' when no single part of the app is the cause
     check: str       # Name of the check on GitHub
     text: str
 

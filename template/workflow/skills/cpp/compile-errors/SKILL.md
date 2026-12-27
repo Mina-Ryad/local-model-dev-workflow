@@ -23,7 +23,7 @@ Fix the first error in the first file, then look again.
 
 | Message | What to do |
 | --- | --- |
-| `FitModel, check 2: score is "88" but must be "88%"` | Step 2 of the acceptance checks. Correct the model |
+| `NotesModel, check 2: total is "8" but must be "8 notes"` | Step 2 of the acceptance checks. Correct the model |
 | `there is no property x`, `has no role x` | Use the name from the specification |
 | `this text sticks out at the side` | Give the text `Layout.fillWidth` and wrap or elide it. Avoid fixed widths that do not fit 620 pixels |
 | `needs an Accessible.name` | Name the control |

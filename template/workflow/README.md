@@ -41,7 +41,7 @@ The same program builds a task with the builder `service` (`workflow/kit/build_s
 - `spec_check.py`: an agent that never sees the code writes test cases from the specification. Those that pass stay as `tests/NameSpecTest.cpp`. For each one that fails, a second agent decides who is wrong and must quote the sentence that says so. A sentence with two meanings is written into the note of the task, for Claude.
 - After a correction the service is reviewed a second time.
 - When nothing else waits, services that were finished before these checks existed get them, one after the other. A corrected version counts only when the whole app still passes. Otherwise the old one stays.
-- Eight planted faults per service. At the end the whole app is built and all its tests run.
+- Up to eight planted faults per service, fewer for a small one. At the end the whole app is built and all its tests run.
 - A task waits until the tasks in its field `after` are finished. The files of a service that was set aside leave the module again.
 
 ### All tasks
